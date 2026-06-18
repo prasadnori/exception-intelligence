@@ -1,0 +1,13 @@
+# Exception Intelligence — Python Dependencies
+# Install with: pip install -r requirements.txt
+
+# Core data processing
+numpy>=1.24.0
+pandas>=2.0.0
+
+# HTTP requests (watsonx.ai + ServiceNow API calls)
+requests>=2.31.0
+
+# Optional: local model training (not needed if using Watson Studio AutoAI)
+scikit-learn>=1.3.0
+joblib>=1.3.0

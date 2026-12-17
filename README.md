@@ -70,7 +70,9 @@ NVD rate limits may require an API key or longer request intervals. Review the s
 
 ## Governance and safety requirements
 
-Any enterprise implementation must verify, at minimum:
+The original enterprise prototype included RULE-4, which was described as matching a BMC device on port 623 when no PCE was present and then applying a PCE. **That behavior was part of the original implementation; it was not disabled or changed to manual review in the evaluated system.** During this revision, routing such cases to manual review and prohibiting automatic PCE creation were recommended safeguards. They are proposed changes, not implemented or evaluated controls. The public repository no longer contains the operational enterprise integration, so it cannot demonstrate that the recommendation has been deployed.
+
+Any future enterprise implementation should verify, at minimum:
 1. an authorized decision exists and applies to the exact asset/finding scope;
 2. approval status, owner, rationale, and effective/expiry dates are checked;
 3. changes to asset identity, exposure, vulnerability evidence, or compensating controls trigger reassessment;

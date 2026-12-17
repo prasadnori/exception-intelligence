@@ -1,3 +1,5 @@
+> **Scope note:** This file documents a supplementary exploratory public-data pilot. It is not part of the core enterprise case-study evidence in the concise manuscript revision and must not be used to validate PCE decisions, false-positive classification, ServiceNow suppression safety, or cross-enterprise generalizability. The pilot findings and their reproducibility limitations are retained here for transparency.
+
 # Public-data pilot: exploratory results
 
 ## Cohort and provenance

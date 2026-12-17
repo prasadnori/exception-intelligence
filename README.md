@@ -27,12 +27,12 @@ This repository contains a research prototype and a supplementary public-data pi
 
 The public-data pilot combines:
 - NVD CVE records published in the stated 2025 Q1 window;
-- a CISA Known Exploited Vulnerabilities (KEV) catalog snapshot;
-- FIRST EPSS scores, including a historical snapshot for the exploratory analysis.
+- CISA Known Exploited Vulnerabilities (KEV) membership, interpreted with an explicit dateAdded cutoff;
+- FIRST EPSS scores, including a separately archived historical snapshot for the exploratory analysis.
 
 **KEV membership is an indicator of inclusion in the catalog, not a complete true-positive label. Absence from KEV does not prove that a vulnerability is unexploited.** Public CVE/KEV/EPSS data do not contain enterprise PCE approvals, CMDB asset roles, compensating-control evidence, or ServiceNow disposition history. Therefore, this pilot cannot validate enterprise exception decisions or the correctness/safety of PCE suppression.
 
-The current pilot contains 12,412 NVD records for the 2025-01-01 through 2025-03-31 publication window. The analysis excluded 466 records with NVD status Rejected, leaving 11,946 records for descriptive analysis; the historical EPSS join was available for 11,630. The point-in-time KEV comparison identified 43 listed records in that analysis cohort. These figures describe this collected pilot only.
+The reported pilot contains 12,412 NVD records for the 2025-01-01 through 2025-03-31 publication window. The analysis excluded 466 records with NVD status Rejected, leaving 11,946 records for descriptive analysis; the historical EPSS join was available for 11,630. The reported KEV comparison identified 43 catalog entries in the cohort using the 2025-03-31 dateAdded cutoff. The comparison used the catalog data available for the study; because a preserved KEV catalog snapshot from that exact date is not included, it should not be described as an exact archived point-in-time catalog.
 
 Exploratory K-Means analysis used four clusters for interpretation, although K=2 had the highest silhouette score among the tested values. The four-cluster solution captured 42 of the 43 KEV-listed records in one cluster (97.67% capture); this is **not** a validated classifier, recall estimate for all exploited vulnerabilities, or evidence of enterprise false-positive suppression. Thirty repeated initializations showed high initialization stability on this same dataset; this does not establish generalization across samples, time periods, organizations, or products.
 
@@ -40,14 +40,14 @@ The revised research direction withdraws earlier unsupported claims of 1.000 Aut
 
 ## Repository contents
 
-- `research/public_data_acquisition.py` — reproducible acquisition and integration script for the public-data pilot.
+- `research/public_data_acquisition.py` — run-isolated acquisition utility for current public NVD, CISA KEV, and FIRST EPSS feeds. It is not the analysis pipeline used to produce the historical results.
 - `research/experiment_results.md` — pilot cohort, descriptive statistics, clustering observations, and limitations.
-- `data/manifest.json` — source URLs, collection parameters, row counts, and source-data provenance.
+- `data/manifest.json` — provenance record for the published pilot figures; the acquisition script does not overwrite it.
 - `data/summary.csv` — compact summary of the exploratory four-cluster result.
 - `simulate_scan_filter_live.py` and `snow_integration.py` — non-operational archival placeholders. The former hosted-model endpoint and enterprise ServiceNow read/write implementation have deliberately been removed from this public branch. These files make no network calls and are not executable demonstrations of the original integration.
 - `data/security_center_simulated_input.csv` — illustrative synthetic fixture only. Its expected labels are scenario assumptions, not independently adjudicated ground truth; it cannot support classifier-performance or safety claims. Assignment-group labels have been generalized.
 
-## Reproducing the public-data pilot
+## Acquiring current public data
 
 Python 3.10+ is recommended.
 
@@ -56,7 +56,17 @@ python -m pip install -r requirements.txt
 python research/public_data_acquisition.py
 ```
 
-The script downloads source data from NVD, CISA, and FIRST EPSS and writes local raw and processed files. NVD rate limits may require an API key or longer request intervals. Review the source terms and cite the original data providers when reusing the data.
+The command downloads the current NVD, CISA KEV, and FIRST EPSS feeds and publishes a new run under a unique directory in `data/acquisitions/`. Each run contains its own raw inputs, processed CSV, and manifest. It refuses to overwrite an existing destination, stages files separately, and publishes the completed run only after all steps succeed. It does **not** overwrite the checked-in `data/manifest.json`.
+
+To choose a destination, pass a new, non-existing directory:
+
+```bash
+python research/public_data_acquisition.py --output-dir data/acquisitions/my-run
+```
+
+**Important:** this acquisition command downloads current source feeds. Its current EPSS scores and current KEV catalog are not the archived historical inputs used for the reported results. The script alone does not reproduce the historical EPSS join, cohort filtering, statistical tests, or clustering tables. The exact historical EPSS snapshot and complete analysis workflow are not currently packaged in this repository; therefore the reported historical results cannot yet be fully reproduced from the repository alone. For the KEV cohort comparison, the report uses a dateAdded cutoff, not a preserved catalog snapshot from 2025-03-31.
+
+NVD rate limits may require an API key or longer request intervals. Review the source terms and cite the original data providers when reusing the data.
 
 ## Governance and safety requirements
 
@@ -86,4 +96,4 @@ https://github.com/prasadnori/exception-intelligence
 
 ## License
 
-See the repository license file. Check that any new third-party data or code is compatible with the selected license before redistribution.
+No license file is currently included in this repository. No open-source license is granted by this repository at this time. Contact the author for permission before redistributing or reusing repository code.

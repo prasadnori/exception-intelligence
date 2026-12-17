@@ -4,26 +4,27 @@
 
 - NVD publication window: 2025-01-01 through 2025-03-31.
 - NVD records collected: 12,412 unique CVEs.
-- CISA KEV catalog at collection: 1,850 entries.
+- CISA KEV catalog available at collection: 1,850 entries.
+- KEV comparison basis: catalog entries with `dateAdded` on or before 2025-03-31, drawn from the catalog retrieved for this study. This is not a preserved KEV catalog snapshot from 2025-03-31; later catalog edits or removals may affect exact historical membership.
 - Current EPSS file at collection: 428,382 entries.
 - NVD Rejected status records excluded from analytical cohort: 466.
 - Analytical cohort: 11,946 records.
 - Historical EPSS snapshot: score date 2025-03-31, model version v2025.03.14.
 - Records with historical EPSS joined: 11,630.
-- Historical KEV matches in the analytical cohort: 43.
+- KEV matches under the dateAdded cutoff in the analytical cohort: 43.
 
-The cohort is defined by NVD publication timestamp, not by CVE identifier year. Current EPSS values are not substituted for historical scores in the point-in-time comparison.
+The cohort is defined by NVD publication timestamp, not by CVE identifier year. Current EPSS values are not substituted for historical scores in the point-in-time comparison. The KEV comparison uses the dateAdded field from the catalog available at collection; it is an as-of-date approximation, not an archived catalog snapshot.
 
 ## Descriptive comparison
 
-| Measure | KEV-listed (n=43) | Not listed in historical KEV (n=11,587) |
+| Measure | KEV-listed (n=43) | Not listed under dateAdded cutoff (n=11,587) |
 |---|---:|---:|
 | Mean CVSS | 8.214 | 6.597 |
 | Median CVSS | 8.2 | 6.5 |
 | Mean historical EPSS | 0.407501 | 0.003599 |
 | Median historical EPSS | 0.34327 | 0.00039 |
 
-The Mann–Whitney U statistic was 494,844.5 (p = 2.4492e-29). The probability that a randomly selected KEV-listed record had a higher historical EPSS score than a randomly selected non-listed record was approximately 0.9932. The reported CVSS–EPSS association should be recomputed and its correlation type explicitly named in the final manuscript before citation.
+The Mann–Whitney U statistic was 494,844.5 (p = 2.4492e-29). The normalized U statistic (U divided by 43 × 11,587) was approximately 0.9932. Interpreted as a probability-of-superiority measure, this is the probability that a randomly selected KEV-listed record has a higher historical EPSS score than a randomly selected non-listed record **plus half the probability of a tie**. It is not the strict probability of a higher score alone. The reported CVSS–EPSS association should be recomputed and its correlation type explicitly named in the final manuscript before citation.
 
 These results show separation between KEV catalog membership groups in this cohort. KEV non-membership is not evidence that a CVE is unexploited.
 
@@ -52,4 +53,4 @@ Thirty repeated K-Means initializations yielded mean adjusted Rand index 0.9994 
 
 ## Reproducibility note
 
-The acquisition script downloads current source snapshots. For a historical prediction study, obtain and preserve the relevant historical EPSS snapshot for each prediction date. Keep source files, timestamps, API parameters, and checksums. The exact archived EPSS snapshot used for the figures above was collected separately; the acquisition script's current EPSS download alone will not reproduce those historical scores.
+The repository's acquisition utility downloads current source snapshots into a unique run directory and does not overwrite the checked-in pilot manifest. It uses current EPSS scores, so it cannot reproduce the historical EPSS scores used for the figures above. The exact archived EPSS input and complete analysis code for cohort filtering, statistical testing, and clustering are not currently packaged in this repository. Accordingly, the reported historical results are **not fully reproducible from the repository alone** at this time. Preserve the archived EPSS file, source files, timestamps, API parameters, and checksums with any future reproducibility release.

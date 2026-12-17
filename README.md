@@ -1,295 +1,81 @@
 # Exception Intelligence
-### AI-Driven False Positive Suppression in Enterprise Vulnerability Management Pipelines
 
-[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/)
-[![IBM watsonx](https://img.shields.io/badge/IBM-watsonx.ai-052FAD.svg)](https://www.ibm.com/watsonx)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+**Research prototype for propagating authorized enterprise risk decisions through vulnerability-management pipelines.**
 
----
+This repository accompanies the working manuscript:
 
-## Overview
+> Venkata Nori, *Exception Intelligence: Propagating Enterprise Risk Decisions in Vulnerability Management Pipelines* (2026 revision).
 
-Enterprise vulnerability management pipelines generate hundreds of thousands of false positive tickets, consuming analyst time and obscuring genuine security threats. **Exception Intelligence** is a three-layer AI pipeline that suppresses false positives **before** they enter ServiceNow — at the point where Tenable Security Center findings are matched against the CMDB.
+## Research focus
 
-This repository accompanies the paper:
+Enterprise vulnerability scanners can repeatedly report the same finding. When an organization already has an approved, scoped, and current risk disposition, that decision should be considered before a duplicate remediation ticket is created.
 
-> Venkata Nori. *"Exception Intelligence: AI-Driven False Positive Suppression in Enterprise Vulnerability Management Pipelines."* 2026.
+Exception Intelligence examines the integration point between scanner-to-CMDB matching and ServiceNow ticket creation. Its central problem is **PCE amplification**: a small number of enterprise risk decisions may govern many repeated scanner findings. The intended contribution is traceable propagation of an existing organizational disposition—not a general-purpose AI classifier and not automatic relabeling of accepted risk as a scanner false positive.
 
----
+### Distinguish the dispositions
 
-## The Problem
+- **Scanner false positive:** the reported vulnerability or condition is not present.
+- **Risk-accepted finding:** the vulnerability exists, but an authorized decision accepts residual risk for a defined scope and period.
+- **Mitigated finding:** the vulnerability exists and compensating controls reduce risk.
+- **Actionable finding:** investigation or remediation remains necessary.
 
-```
-Current Flow (generates noise):
-Tenable SC → CMDB Match → CREATE SNOW TICKET (all findings, including FPs)
+Risk acceptance, mitigation, and non-remediability are not synonymous with scanner false positives.
 
-Exception Intelligence Flow (suppresses noise):
-Tenable SC → CMDB Match → AI Score → Suppress FP / CREATE SNOW TICKET (genuine only)
-```
+## Evidence and limitations
 
-In the environment studied:
-- ~700,000 open false positive records in ServiceNow
-- Top 3 plugins contribute ~100,000 records
-- Plugin 80101 (IPMI v2.0) alone: ~33,000 records
-- **97.6% auto-dispositionable** via rule engine
-- **5 exception decisions** govern ~32,000 records
+The enterprise case study and the public-data pilot are distinct evidence streams. The public-data pilot documented in [research/experiment_results.md](research/experiment_results.md) is **supplementary exploratory analysis**; it is not evidence that enterprise PCE decisions are correct, that ServiceNow suppression is safe, or that the proposed workflow generalizes across organizations.
 
----
+The repository is a research prototype, **not a validated production security control**. In particular:
 
-## Architecture — Three Layers
+- Rule coverage is not verified classification accuracy or false-positive suppression.
+- The public CVE/KEV/EPSS pilot has no enterprise PCE approvals, CMDB context, compensating-control evidence, or ServiceNow disposition ground truth.
+- Exploratory clustering is not a disposition engine.
+- Earlier unsupported claims of 1.000 AutoAI accuracy, 85–95% production accuracy, and zero genuine threats missed in a synthetic 100-finding simulation are withdrawn.
+- The repository does not establish enterprise generalizability or validated GenAI factuality.
 
-```
-┌─────────────────────────────────────────────────────┐
-│  Layer 1: Pattern Discovery (K-Means Clustering)     │
-│  Automatically discovers exception classes from      │
-│  historical vulnerability data — no labels needed    │
-└──────────────────────┬──────────────────────────────┘
-                       ↓
-┌─────────────────────────────────────────────────────┐
-│  Layer 2: Rule Engine                                │
-│  Deterministic rules derived from discovered         │
-│  patterns — RULE-1 through RULE-9 with confidence   │
-│  scoring                                             │
-└──────────────────────┬──────────────────────────────┘
-                       ↓
-┌─────────────────────────────────────────────────────┐
-│  Layer 3: Generative AI (watsonx Granite)            │
-│  Generates audit-quality Close notes for every       │
-│  auto-dispositioned record — full audit trail        │
-└──────────────────────┬──────────────────────────────┘
-                       ↓
-┌─────────────────────────────────────────────────────┐
-│  ServiceNow API Write-Back                           │
-│  State → Closed, Close notes → AI text              │
-│  Suppressed findings → Audit log table               │
-└─────────────────────────────────────────────────────┘
-```
+## Repository contents
 
----
+- `research/experiment_results.md` — supplementary public-data pilot results and reproducibility limitations; not a validation of the enterprise workflow.
+- `research/public_data_acquisition.py` — run-isolated acquisition utility for current public NVD, CISA KEV, and FIRST EPSS feeds.
+- `data/manifest.json` and `data/summary.csv` — provenance and compact summary for the exploratory public-data pilot.
+- `simulate_scan_filter_live.py` and `snow_integration.py` — non-operational archival placeholders. The operational enterprise integration and hosted-model endpoint have been removed from this public branch; these files make no network calls and are not executable demonstrations of the original integration.
+- `data/security_center_simulated_input.csv` — illustrative synthetic fixture only. Its labels are scenario assumptions, not independently adjudicated ground truth.
 
-## Repository Structure
+## Original RULE-4 behavior and proposed safeguard
 
-```
-exception-intelligence/
-├── simulate_scan_filter_live.py   # Demo: 100 SC findings → AI filter
-├── snow_integration.py            # Production: SNOW read/write pipeline
-├── data/
-│   └── sc_simulated_input.csv    # 100 simulated Security Center findings
-├── README.md
-└── requirements.txt
-```
+The original enterprise prototype included RULE-4, which matched a BMC device on port 623 when no PCE was present and then applied a PCE. **That behavior was part of the original implementation; it was not disabled or changed to manual review in the evaluated system.**
 
----
+During manuscript revision, routing the no-PCE case to manual review and prohibiting automatic PCE creation were recommended safeguards. They are proposed changes, not implemented or evaluated controls. The public repository no longer contains the operational enterprise integration and cannot demonstrate deployment of the recommendation.
 
-## Scripts
+Any future implementation should verify that a disposition is authorized, current, and scoped to the exact asset and finding; retain approval, owner, rationale, and expiry evidence; reassess when relevant asset or vulnerability context changes; route ambiguous matches to human review; preserve scanner evidence; and make suppression reversible and auditable. High-risk or known-exploited findings should not be automatically suppressed solely on a statistical score.
 
-### 1. `simulate_scan_filter_live.py` — Demo Script
+## Acquiring current public data
 
-Simulates 100 new Tenable Security Center findings passing through the
-AI pre-filter. Calls your live watsonx.ai deployed model endpoint.
+Python 3.10+ is recommended.
 
-**What it demonstrates:**
-- 30 IPMI BMC findings (Plugin 80101) → all suppressed ✅
-- 20 SSL SWEET32 findings → all suppressed ✅
-- 10 critical threats (Log4Shell, EternalBlue, BlueKeep...) → all routed to SNOW ✅
-- 40 ambiguous medium findings → all routed to SNOW for analyst review ✅
-
-**Run:**
 ```bash
-# Demo mode (no API key needed — uses simulated scoring)
-python simulate_scan_filter_live.py
-
-# Live mode (calls real watsonx.ai endpoint)
-export WATSONX_API_KEY="your-ibm-cloud-api-key"
-python simulate_scan_filter_live.py
+python -m pip install -r requirements.txt
+python research/public_data_acquisition.py
 ```
 
-**Output:**
-```
-Total SC findings:          100
-Suppressed by AI:            50  (50%)
-SNOW tickets created:        50  (50%)
-Real threats suppressed:      0  ✅ NONE — SAFE!
+The command downloads current NVD, CISA KEV, and FIRST EPSS feeds and publishes each run under a unique directory in `data/acquisitions/`. It does not overwrite the checked-in pilot manifest. Current EPSS scores and the current KEV catalog are not the historical inputs used for the reported pilot results. The acquisition script alone does not reproduce the historical EPSS join, cohort filtering, statistical tests, or clustering.
 
-Projected at 700K findings/cycle:
-  Suppressed:     ~350,000 findings
-  Hours saved:    ~11,667 analyst hours
-```
+The KEV comparison in the pilot uses a `dateAdded` cutoff from the catalog retrieved for the study, not a preserved catalog snapshot from 2025-03-31. The exact historical EPSS input and complete analysis workflow are not currently packaged here; the historical pilot is therefore not fully reproducible from this repository alone. See [the pilot report](research/experiment_results.md) for details.
 
----
+## Data and privacy
 
-### 2. `snow_integration.py` — Production Script
-
-Full end-to-end pipeline: pulls records from ServiceNow, runs rule
-engine, calls watsonx Granite for justification, writes disposition
-back to SNOW.
-
-**Run:**
-```bash
-# Set environment variables
-export SNOW_INSTANCE="your-instance.service-now.com"
-export SNOW_CLIENT_ID="your-oauth-client-id"
-export SNOW_CLIENT_SECRET="your-oauth-client-secret"
-export SNOW_USERNAME="your-username"
-export SNOW_PASSWORD="your-password"
-export WATSONX_API_KEY="your-ibm-cloud-api-key"
-export WATSONX_PROJECT_ID="your-project-id"
-
-# Query records only (read-only — safe)
-python snow_integration.py --query-only --limit 5
-
-# Dry run (shows what would happen — no SNOW changes)
-python snow_integration.py --dry-run --limit 5
-
-# Live run (writes to SNOW)
-python snow_integration.py --limit 10
-```
-
----
-
-## Setup
-
-### Prerequisites
-- Python 3.8+
-- IBM Cloud account with watsonx.ai access
-- ServiceNow instance with OAuth2 configured
-
-### Install Dependencies
-```bash
-pip install -r requirements.txt
-```
-
-### Train Your Model (Watson Studio AutoAI)
-
-The model is trained using IBM Watson Studio AutoAI — no local
-training script needed:
-
-1. Go to **Watson Studio → New Project → AutoAI Experiment**
-2. Upload your labeled vulnerability dataset (CSV)
-3. Configure:
-   - Prediction type: **Binary Classification**
-   - Target column: **is_false_positive**
-   - Positive class: **1**
-   - Optimized metric: **ROC AUC**
-4. Click **Run Experiment**
-5. Select best pipeline → **Deploy as Online endpoint**
-6. Copy the endpoint URL into `simulate_scan_filter_live.py`
-
-### Training Data Schema
-
-Your training CSV should have these columns:
-
-| Column | Type | Description |
-|--------|------|-------------|
-| `port` | int | Network port of finding |
-| `role` | str | Asset role (bmc, server, hypervisor...) |
-| `environment` | str | Production / Development / Staging |
-| `assignment_group` | str | Responsible team |
-| `risk_score` | float | Vulnerability risk score |
-| `vpr_score` | float | Vendor Priority Rating |
-| `age_days` | float | Days since finding opened |
-| `sla_breached` | int | 1 if past remediation target |
-| `severity_num` | int | Severity (0=None to 4=Critical) |
-| `epss_score` | float | EPSS exploitation probability |
-| `base_score` | float | CVSS base score |
-| `exploitability_score` | float | CVSS exploitability |
-| `impact_score` | float | CVSS impact |
-| `has_pce` | int | 1 if covered by exception plan |
-| `is_false_positive` | int | **Label: 1=FP, 0=TP** |
-
-### Labeling Strategy
-
-Since public labeled datasets for network scanner FPs do not exist,
-labels are derived as follows:
-
-```
-FP (label=1): State=Exception in SNOW (risk-accepted, non-actionable)
-              OR EPSS < 0.01 AND CVSS < 6.0 AND not in CISA KEV
-
-TP (label=0): In CISA Known Exploited Vulnerabilities list
-              OR EPSS >= 0.30 AND CVSS >= 7.0
-```
-
-Public data sources used for supplemental TP/FP records:
-- [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
-- [Kaggle CVE + EPSS Dataset](https://www.kaggle.com/datasets/francescomanzoni/vulnerability-management-datasets)
-
----
-
-## Key Results
-
-| Metric | Value |
-|--------|-------|
-| Dataset size | 33,000 records (Plugin 80101) |
-| Auto-disposition rate | **97.6%** |
-| Manual review required | 2.4% (237 records) |
-| Unique exception decisions governing all records | **5** |
-| Analyst hours saved per cycle (one plugin) | **~1,074 hours** |
-| Genuine threats suppressed in simulation | **0 (zero)** |
-| AutoAI best pipeline | Snap Decision Tree (HPO-1 + FE + HPO-2) |
-
----
-
-## Simulation Results (100 SC Findings)
-
-| Group | Count | Expected | AI Decision | Correct? |
-|-------|-------|----------|-------------|----------|
-| IPMI BMC Plugin 80101 | 30 | FP | Suppressed | ✅ |
-| SSL SWEET32 Dev Server | 20 | FP | Suppressed | ✅ |
-| Log4Shell / EternalBlue / BlueKeep | 10 | TP | SNOW Ticket | ✅ |
-| Medium ambiguous findings | 40 | Review | SNOW Ticket | ✅ |
-
-**Zero real threats suppressed.**
-
----
-
-## The Integration Point
-
-The AI model integrates into the existing Tenable SC → ServiceNow
-matching script with **two code changes:**
-
-```python
-# BEFORE (creates ticket for every CMDB match)
-if cmdb_match:
-    create_snow_ticket(finding, cmdb_match)
-
-# AFTER (AI scores first)
-if cmdb_match:
-    fp_score = get_fp_score(finding, cmdb_match, token)
-    if fp_score >= 0.95:
-        log_suppression(finding, cmdb_match, fp_score)  # audit trail
-    else:
-        create_snow_ticket(finding, cmdb_match)
-```
-
-All existing CMDB lookup, ticket creation, and SLA logic is unchanged.
-
----
+Commit only public-source data and synthetic examples. Do not upload enterprise scanner exports, PCE identifiers, internal hostnames/IP addresses, CMDB or ServiceNow records, credentials, API tokens, or employer-confidential material.
 
 ## Citation
 
-If you use this work, please cite:
+Until a reviewed, versioned archival release is created, cite the repository URL and the manuscript version actually consulted:
 
-```bibtex
-@article{nori2026exception,
-  title={Exception Intelligence: AI-Driven False Positive Suppression
-         in Enterprise Vulnerability Management Pipelines},
-  author={Nori, Venkata},
-  year={2026}
-}
+```text
+Nori, V. (2026). Exception Intelligence: Propagating Enterprise Risk
+Decisions in Vulnerability Management Pipelines. GitHub repository,
+https://github.com/prasadnori/exception-intelligence
 ```
-
----
 
 ## License
 
-MIT License — see [LICENSE](LICENSE) for details.
-
----
-
-## Disclaimer
-
-All data used in this research was anonymized prior to publication.
-No proprietary, confidential, or personally identifiable information
-is included in this repository. Simulated Security Center findings
-in `data/sc_simulated_input.csv` are entirely synthetic.
+No license file is currently included. No open-source license is granted by this repository at this time. Contact the author for permission before redistributing or reusing repository code.

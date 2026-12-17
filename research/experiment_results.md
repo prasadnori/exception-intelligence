@@ -51,6 +51,10 @@ Thirty repeated K-Means initializations yielded mean adjusted Rand index 0.9994 
 4. The pilot does not validate ServiceNow ticket suppression, false-positive identification, enterprise generalization, or threat-safety.
 5. No production accuracy, zero-missed-threat, or enterprise PCE suppression performance claim is supported by these results.
 
+## Enterprise implementation caveat
+
+The original enterprise RULE-4 behavior was not disabled or changed to manual review in the evaluated implementation. The recommendation to route the no-PCE case to manual review and prohibit automatic PCE creation is a proposed safety correction made during this revision; it was not an implemented or evaluated control. Accordingly, the paper must not imply that the original system enforced this safeguard. The operational integration has been removed from this public repository, so the repository cannot demonstrate deployment of the proposed correction.
+
 ## Reproducibility note
 
 The repository's acquisition utility downloads current source snapshots into a unique run directory and does not overwrite the checked-in pilot manifest. It uses current EPSS scores, so it cannot reproduce the historical EPSS scores used for the figures above. The exact archived EPSS input and complete analysis code for cohort filtering, statistical testing, and clustering are not currently packaged in this repository. Accordingly, the reported historical results are **not fully reproducible from the repository alone** at this time. Preserve the archived EPSS file, source files, timestamps, API parameters, and checksums with any future reproducibility release.

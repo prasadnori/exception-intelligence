@@ -1,0 +1,22 @@
+{
+  "project": "Exception Intelligence",
+  "collection_timestamp_utc": "2026-12-17T09:37:55.263315+00:00",
+  "nvd_api": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+  "nvd_publication_window_start": "2025-01-01T00:00:00.000",
+  "nvd_publication_window_end": "2025-03-31T23:59:59.999",
+  "cisa_kev_url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+  "epss_url": "https://epss.empiricalsecurity.com/epss_scores-current.csv.gz",
+  "historical_epss_snapshot": "FIRST EPSS archive snapshot score_date=2025-03-31; model_version=v2025.03.14 (used in exploratory historical analysis; separate manually retrieved file)",
+  "row_counts": {
+    "nvd": 12412,
+    "kev_current": 1850,
+    "epss_current": 428382,
+    "integrated": 12412,
+    "analytical_after_rejected_exclusion": 11946,
+    "historical_epss_join": 11630,
+    "historical_kev_matches": 43
+  },
+  "source_csv_sha256": "299f6856438c534e74eea9c13523b920b4614607167f1af948ff4508f413167b",
+  "label_warning": "kev_listed is catalog membership, not complete exploited/not-exploited ground truth and not a false-positive label.",
+  "data_policy": "The full 9.4 MB merged CSV and enterprise records are not included in this public repository. Re-run the acquisition script to obtain public-source data."
+}

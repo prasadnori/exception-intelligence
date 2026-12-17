@@ -44,7 +44,8 @@ The revised research direction withdraws earlier unsupported claims of 1.000 Aut
 - `research/experiment_results.md` — pilot cohort, descriptive statistics, clustering observations, and limitations.
 - `data/manifest.json` — source URLs, collection parameters, row counts, and source-data provenance.
 - `data/summary.csv` — compact summary of the exploratory four-cluster result.
-- `simulate_scan_filter_live.py` and `snow_integration.py` — earlier prototype scripts retained for historical context; they are not validated production implementations and require security, correctness, and governance review before any use.
+- `simulate_scan_filter_live.py` and `snow_integration.py` — non-operational archival placeholders. The former hosted-model endpoint and enterprise ServiceNow read/write implementation have deliberately been removed from this public branch. These files make no network calls and are not executable demonstrations of the original integration.
+- `data/security_center_simulated_input.csv` — illustrative synthetic fixture only. Its expected labels are scenario assumptions, not independently adjudicated ground truth; it cannot support classifier-performance or safety claims. Assignment-group labels have been generalized.
 
 ## Reproducing the public-data pilot
 
